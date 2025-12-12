@@ -1,0 +1,269 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Salem Showdown — The Crucible Quiz (30)</title>
+  <style>
+    :root {
+      --bg: #0f172a; /* slate-900 */
+      --panel: #111827; /* gray-900 */
+      --accent: #f59e0b; /* amber-500 */
+      --accent-2: #10b981; /* emerald-500 */
+      --text: #f9fafb; /* gray-50 */
+      --muted: #e5e7eb; /* gray-200 */
+      --danger: #ef4444; /* red-500 */
+      --border: #1f2937; /* gray-800 */
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(1200px 600px at 10% 0%, #0b1020, #131a2f 60%, #0b1020);
+      color: var(--text);
+    }
+    header {
+      padding: 1rem 2rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(17,24,39,0.7);
+      position: sticky;
+      top: 0;
+      backdrop-filter: blur(5px);
+      z-index: 100;
+    }
+    h1 { margin: 0; font-size: 1.6rem; letter-spacing: 0.5px; }
+    .container { max-width: 900px; margin: 0 auto; padding: 1.5rem; }
+    .panel { background: rgba(17,24,39,0.85); border: 1px solid var(--border); border-radius: 14px; padding: 1rem; box-shadow: 0 10px 30px rgba(0,0,0,0.35); }
+    .btn { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.6rem 0.9rem; border-radius: 10px; border: 1px solid var(--border); background: #0b1324; color: var(--text); cursor: pointer; transition: all 0.12s ease; user-select: none; }
+    .btn:hover { transform: translateY(-1px); background: #0d1a34; }
+    .btn.primary { background: var(--accent); color: #1f2937; border-color: #b45309; font-weight: 600; }
+    .btn.success { background: var(--accent-2); color: #022c22; border-color: #065f46; font-weight: 600; }
+    .btn.ghost { background: transparent; border-color: var(--border); }
+    .question-card { border: 1px solid var(--border); border-radius: 14px; padding: 1rem; background: #0b1324; }
+    .question-title { font-size: 1.1rem; margin: 0; }
+    .options { display: grid; gap: 0.5rem; margin-top: 0.6rem; }
+    .option { border: 1px solid var(--border); border-radius: 10px; padding: 0.6rem; background: #0a1527; cursor: pointer; }
+    .option:hover { background: #0c1c36; }
+    .correct { outline: 2px solid #10b981; }
+    .incorrect { outline: 2px solid #ef4444; }
+    .pill { display: inline-block; padding: 0.25rem 0.6rem; border-radius: 999px; border: 1px solid var(--border); font-size: 0.75rem; }
+    .muted { color: var(--muted); }
+    .hidden { display: none !important; }
+    .progress { height: 10px; background: #0a1527; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+    .progress > div { height: 100%; background: linear-gradient(90deg, #f59e0b, #10b981); width: 0%; transition: width 0.2s ease; }
+    .result-badge { font-size: 1rem; padding: 0.4rem 0.7rem; border-radius: 999px; border: 1px solid var(--border); display: inline-block; }
+    .result-good { background: #0d1a34; border-color: #065f46; color: #10b981; }
+    .result-avg { background: #0d1a34; border-color: #b45309; color: #f59e0b; }
+    .result-poor { background: #0d1a34; border-color: #991b1b; color: #ef4444; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🜍 Salem Showdown — <span style="color:#f59e0b">The Crucible</span> Quiz (30)</h1>
+    <button id="restartBtnTop" class="btn ghost hidden">Restart</button>
+  </header>
+
+  <main class="container">
+    <section id="intro" class="panel">
+      <h2>Single‑Player Quiz</h2>
+      <p class="muted">Answer 30 auto‑graded questions (Multiple Choice + True/False). Your score equals the number of correct answers.</p>
+      <button id="beginBtn" class="btn primary">Start Quiz</button>
+    </section>
+
+    <section id="quiz" class="panel hidden">
+      <div class="flex" style="justify-content: space-between; align-items: baseline;">
+        <div>
+          <strong id="progressText">Question 1 of 30</strong>
+          <span id="actTag" class="pill" style="margin-left:0.5rem;">Act</span>
+        </div>
+        <div class="pill">Score: <span id="score">0</span></div>
+      </div>
+      <div class="progress" style="margin:0.6rem 0 1rem 0;">
+        <div id="progressBar"></div>
+      </div>
+      <div class="question-card">
+        <h3 id="qTitle" class="question-title">Question</h3>
+        <p id="qPrompt"></p>
+        <div id="qOptions" class="options"></div>
+        <div id="qFeedback" class="muted hidden" style="margin-top:0.6rem;"></div>
+        <div style="margin-top:0.6rem;">
+          <button id="nextBtn" class="btn">Next</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="result" class="panel hidden">
+      <h2>Results</h2>
+      <p><strong>Correct:</strong> <span id="finalScore">0</span> / 30</p>
+      <p id="finalMessage" class="result-badge"></p>
+      <div style="margin-top:1rem;">
+        <button id="restartBtn" class="btn primary">Play Again</button>
+      </div>
+      <details style="margin-top:1rem;">
+        <summary class="muted">Review answers</summary>
+        <div id="reviewList" class="options" style="margin-top:0.6rem;"></div>
+      </details>
+    </section>
+  </main>
+
+  <script>
+    // ----------------------------------
+    // Question bank (exactly 30)
+    // ----------------------------------
+    const QUESTIONS = [
+      // Act I
+      {act:'I', type:'MC', title:'Where is the play set?', prompt:'Select the setting.', options:['Boston, Massachusetts','Salem, Massachusetts','Andover, Massachusetts','Plymouth, Massachusetts'], answer:'Salem, Massachusetts', explain:'The drama unfolds in Salem during the 1692 witch trials.'},
+      {act:'I', type:'MC', title:'What event sparks early rumors?', prompt:'Choose the best answer.', options:['A storm destroys crops','Girls are seen dancing in the forest','A minister resigns','A cow goes missing'], answer:'Girls are seen dancing in the forest', explain:'The girls’ night in the forest triggers suspicion and fear.'},
+      {act:'I', type:'MC', title:'Who is Reverend Parris’s daughter?', prompt:'Select the correct name.', options:['Abigail','Ruth','Betty','Mary'], answer:'Betty', explain:'Betty Parris becomes ill after the forest episode.'},
+      {act:'I', type:'TF', title:'Tituba is blamed early in the play.', prompt:'True or False?', options:['True','False'], answer:'True', explain:'As an outsider, Tituba becomes a convenient target.'},
+      {act:'I', type:'TF', title:'Reverend Hale arrives in Act I to investigate.', prompt:'True or False?', options:['True','False'], answer:'True', explain:'Hale is called as an expert on witchcraft.'},
+      {act:'I', type:'MC', title:'Abigail’s motivation early on', prompt:'Which motive best fits Abigail in Act I?', options:['Helping Tituba','Seeking community harmony','Gaining influence and pursuing John Proctor','Defending Reverend Hale'], answer:'Gaining influence and pursuing John Proctor', explain:'Her desire and quest for control shape events.'},
+      {act:'I', type:'MC', title:'Parris’s main concern with the rumors', prompt:'What most worries Reverend Parris?', options:['Public safety','His reputation and position','Poor harvests','His daughter’s schooling'], answer:'His reputation and position', explain:'Parris fears scandal will damage his authority.'},
+      {act:'I', type:'MC', title:'Early emerging theme', prompt:'Which theme appears prominently in Act I?', options:['Isolation vs. community','Honor vs. shame','Hysteria and reputation','Technology and progress'], answer:'Hysteria and reputation', explain:'Fear and status anxiety drive early actions.'},
+
+      // Act II
+      {act:'II', type:'MC', title:'Tension at the Proctor household', prompt:'What chiefly strains relations at home?', options:['A bad harvest','A property dispute','John’s past wrongdoing with Abigail','Religious disagreements'], answer:'John’s past wrongdoing with Abigail', explain:'Trust is fragile following John’s transgression.'},
+      {act:'II', type:'MC', title:'Mary Warren’s gift to Elizabeth', prompt:'What does Mary give Elizabeth?', options:['A shawl','A letter','A poppet','A loaf of bread'], answer:'A poppet', explain:'The poppet later becomes “evidence.”'},
+      {act:'II', type:'MC', title:'The forgotten commandment', prompt:'Which commandment does John struggle to recall?', options:['Keep the Sabbath','Do not steal','Do not bear false witness','Do not commit adultery'], answer:'Do not commit adultery', explain:'Irony underscores his guilt and memory lapse.'},
+      {act:'II', type:'TF', title:'Hale visits the Proctors to test their piety.', prompt:'True or False?', options:['True','False'], answer:'True', explain:'Hale questions their church attendance and beliefs.'},
+      {act:'II', type:'MC', title:'Elizabeth’s arrest', prompt:'Why is a warrant issued for Elizabeth?', options:['Debt','Theft','Abigail’s accusation connected to the poppet','Political reasons'], answer:'Abigail’s accusation connected to the poppet', explain:'The poppet is central to the claim against Elizabeth.'},
+      {act:'II', type:'TF', title:'Mary Warren becomes an official of the court.', prompt:'True or False?', options:['True','False'], answer:'True', explain:'Her role changes as she serves the court.'},
+      {act:'II', type:'MC', title:'Significance of the poppet', prompt:'Why does the poppet matter to the accusations?', options:['It proves Elizabeth owns land','It connects a needle to Abigail’s claim','It shows Mary is innocent','It contains Tituba’s confession'], answer:'It connects a needle to Abigail’s claim', explain:'The needle is used as physical “evidence.”'},
+      {act:'II', type:'MC', title:'John’s dilemma', prompt:'What risk does John take if he exposes Abigail’s deception?', options:['He might lose his farm','He risks damaging his name and reputation','He will be exiled','He loses church membership'], answer:'He risks damaging his name and reputation', explain:'Truth-telling threatens the status he wants to protect.'},
+
+      // Act III
+      {act:'III', type:'MC', title:'Act III setting', prompt:'Where does most of Act III occur?', options:['The forest','Proctor’s home','The Salem meeting house/court','Parris’s house'], answer:'The Salem meeting house/court', explain:'The courtroom becomes the arena for authority vs. truth.'},
+      {act:'III', type:'MC', title:'Presenting depositions', prompt:'Who brings depositions to defend their loved ones?', options:['Thomas Putnam alone','Giles Corey, Francis Nurse, and John Proctor','Reverend Hale and Parris','Tituba and Sarah Good'], answer:'Giles Corey, Francis Nurse, and John Proctor', explain:'They appeal to reason and testimony in court.'},
+      {act:'III', type:'TF', title:'Giles Corey is charged with contempt of court.', prompt:'True or False?', options:['True','False'], answer:'True', explain:'He refuses to name sources and is arrested.'},
+      {act:'III', type:'MC', title:'Mary Warren’s claim', prompt:'What does Mary claim about the girls’ behavior?', options:['They are bewitched','They are pretending','They are possessed by Tituba','They are divinely inspired'], answer:'They are pretending', explain:'Mary states the fits are feigned.'},
+      {act:'III', type:'MC', title:'Mary’s reversal', prompt:'Under pressure, whom does Mary accuse?', options:['Abigail','Danforth','John Proctor','Rebecca Nurse'], answer:'John Proctor', explain:'She breaks under intimidation and turns on John.'},
+      {act:'III', type:'MC', title:'Proctor’s confession', prompt:'Why does Proctor admit to his past wrongdoing?', options:['To be forgiven by Hale','To discredit Abigail’s moral standing','To avoid prison','To protect Parris'], answer:'To discredit Abigail’s moral standing', explain:'He risks his name to undermine Abigail’s credibility.'},
+      {act:'III', type:'TF', title:'Accepting “spectral evidence” is dangerous because it lowers standards of proof.', prompt:'True or False?', options:['True','False'], answer:'True', explain:'Unverifiable claims replace tangible evidence.'},
+
+      // Act IV
+      {act:'IV', type:'TF', title:'Act IV takes place months later in jail.', prompt:'True or False?', options:['True','False'], answer:'True', explain:'Time has passed and the community is fraying.'},
+      {act:'IV', type:'MC', title:'Parris’s new fear', prompt:'What worries Parris in Act IV?', options:['Lack of sermons','A tax dispute','Unrest in Andover and a threat left at his door','A shortage of wood'], answer:'Unrest in Andover and a threat left at his door', explain:'He fears rebellion and personal danger.'},
+      {act:'IV', type:'MC', title:'Fate of Giles Corey', prompt:'What happens to Giles Corey?', options:['He flees Salem','He is pressed to death','He is pardoned','He confesses and is released'], answer:'He is pressed to death', explain:'Refusing to plead, he is crushed under heavy stones.'},
+      {act:'IV', type:'MC', title:'Reverend Hale’s role in Act IV', prompt:'What does Hale urge prisoners to do?', options:['Escape','Confess to save their lives','Remain silent','Appeal to the governor'], answer:'Confess to save their lives', explain:'He prioritizes life over strict principle.'},
+      {act:'IV', type:'MC', title:'Proctor’s torn confession', prompt:'Why does John refuse to sign and publicly display his confession?', options:['He no longer believes it','He wants to protect his name and integrity','He fears Abigail','He wants more time'], answer:'He wants to protect his name and integrity', explain:'He will not surrender his identity to a lie.'},
+      {act:'IV', type:'TF', title:'Rebecca Nurse refuses a false confession and maintains the truth.', prompt:'True or False?', options:['True','False'], answer:'True', explain:'Her steadfastness embodies integrity.'},
+      {act:'IV', type:'TF', title:'John Proctor is executed at the end of the play.', prompt:'True or False?', options:['True','False'], answer:'True', explain:'He chooses integrity, and the court carries out the sentence.'}
+    ];
+
+    // Sanity check: ensure 30 questions
+    if(QUESTIONS.length !== 30){ console.warn('Question count is', QUESTIONS.length); }
+
+    // ----------------------------------
+    // Quiz state
+    // ----------------------------------
+    let order = []; // randomized indexes
+    let idx = 0;    // current question index in order
+    let score = 0;  // number of correct answers
+    let history = []; // {title, chosen, correctAnswer, correct}
+
+    function $(id){ return document.getElementById(id); }
+
+    function startQuiz(){
+      // Initialize state
+      order = Array.from({length: QUESTIONS.length}, (_,i)=>i);
+      // Shuffle order
+      for(let i=order.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [order[i], order[j]] = [order[j], order[i]]; }
+      idx = 0; score = 0; history = [];
+      $('score').textContent = score;
+      $('progressBar').style.width = '0%';
+      $('intro').classList.add('hidden');
+      $('result').classList.add('hidden');
+      $('quiz').classList.remove('hidden');
+      $('restartBtnTop').classList.remove('hidden');
+      renderQuestion();
+    }
+
+    function renderQuestion(){
+      const q = QUESTIONS[order[idx]];
+      $('progressText').textContent = `Question ${idx+1} of ${QUESTIONS.length}`;
+      $('actTag').textContent = `Act ${q.act}`;
+      $('qTitle').textContent = q.title;
+      $('qPrompt').textContent = q.prompt;
+      const opts = $('qOptions');
+      opts.innerHTML = '';
+      $('qFeedback').classList.add('hidden');
+      $('nextBtn').disabled = true;
+
+      q.options.forEach(opt => {
+        const div = document.createElement('div');
+        div.className = 'option';
+        div.textContent = opt;
+        div.addEventListener('click', () => chooseOption(div, q, opt));
+        opts.appendChild(div);
+      });
+
+      // Update progress bar
+      $('progressBar').style.width = `${(idx/QUESTIONS.length)*100}%`;
+    }
+
+    function chooseOption(el, q, chosen){
+      // Disable further clicks
+      const children = Array.from($('qOptions').children);
+      children.forEach(c => c.style.pointerEvents = 'none');
+
+      const correct = (chosen === q.answer);
+      el.classList.add(correct ? 'correct' : 'incorrect');
+      $('qFeedback').classList.remove('hidden');
+      $('qFeedback').textContent = correct ? 'Correct!' : `Incorrect. Answer: ${q.answer}`;
+      if(correct){ score += 1; $('score').textContent = score; }
+      history.push({ title: q.title, chosen, correctAnswer: q.answer, correct });
+      $('nextBtn').disabled = false;
+    }
+
+    function next(){
+      if(idx < QUESTIONS.length - 1){
+        idx += 1;
+        renderQuestion();
+      } else {
+        finish();
+      }
+    }
+
+    function finish(){
+      $('quiz').classList.add('hidden');
+      $('result').classList.remove('hidden');
+      $('restartBtnTop').classList.remove('hidden');
+      $('finalScore').textContent = score;
+      let msg = '';
+      let cls = 'result-avg';
+      // End messages per user request
+      if(score < 10){ msg = 'Do better next time.'; cls = 'result-poor'; }
+      else if(score >= 15 && score <= 20){ msg = 'You are getting there.'; cls = 'result-avg'; }
+      else if(score >= 21 && score <= 24){ msg = 'You are one smart cookie.'; cls = 'result-good'; }
+      else if(score >= 25){ msg = 'You are a gold star winner!'; cls = 'result-good'; }
+      else { msg = 'Keep practicing.'; cls = 'result-avg'; }
+      const fm = $('finalMessage');
+      fm.textContent = msg;
+      fm.className = `result-badge ${cls}`;
+
+      // Build review list
+      const review = $('reviewList');
+      review.innerHTML = '';
+      history.forEach((h, i) => {
+        const div = document.createElement('div');
+        div.className = 'option';
+        div.innerHTML = `<strong>Q${i+1}:</strong> ${h.title}<br><span class='muted'>Your answer:</span> ${h.chosen} • <span class='muted'>Correct:</span> ${h.correctAnswer}`;
+        if(h.correct){ div.classList.add('correct'); } else { div.classList.add('incorrect'); }
+        review.appendChild(div);
+      });
+    }
+
+    function restart(){ startQuiz(); }
+
+    // Event hooks
+    $('beginBtn').addEventListener('click', startQuiz);
+    $('nextBtn').addEventListener('click', next);
+    $('restartBtn').addEventListener('click', restart);
+    $('restartBtnTop').addEventListener('click', restart);
+  </script>
+</body>
+</html>
